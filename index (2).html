@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Étoile Gourmet - Chatbot de Pedidos</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos hermosos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts para tipografía elegante -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            50: '#fbf7ee',
+                            100: '#f4ebd4',
+                            200: '#e9d6aa',
+                            300: '#dbbc76',
+                            400: '#cca04c',
+                            500: '#bf8633',
+                            600: '#a36927',
+                            700: '#804e20',
+                            800: '#69401f',
+                            900: '#57351c',
+                            950: '#321c0e',
+                        },
+                        gourmet: {
+                            900: '#0F1115',
+                            800: '#161920',
+                            700: '#21252F',
+                            600: '#313745',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Desplazamiento suave para el chat */
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: #161920;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #bf8633;
+            border-radius: 3px;
+        }
+        .chat-container {
+            scrollbar-width: thin;
+            scrollbar-color: #bf8633 #161920;
+        }
+    </style>
+</head>
+<body class="bg-gourmet-900 text-gray-100 font-sans min-h-screen flex flex-col">
+
+    <!-- CABECERA PRINCIPAL (INFORMACIÓN DEL NEGOCIO & LOGOTIPO) -->
+    <header class="bg-gourmet-800 border-b border-gold-900/40 sticky top-0 z-50 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            
+            <!-- Logotipo Tipo Gourmet SVG -->
+            <div class="flex items-center gap-3">
+                <div class="relative w-12 h-12 bg-gradient-to-br from-gold-400 to-gold-600 rounded-full flex items-center justify-center shadow-lg shadow-gold-500/20">
+                    <!-- SVG de un plato gourmet con campana estilizada -->
+                    <svg class="w-7 h-7 text-gourmet-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12h18M3 12a9 9 0 0 1 18 0M5 12h14M12 3v3M12 21H12.01" />
+                        <circle cx="12" cy="12" r="1" fill="currentColor"/>
+                    </svg>
+                    <!-- Pequeño adorno brillante -->
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-white rounded-full animate-ping opacity-50"></div>
+                </div>
+                <div>
+                    <h1 class="font-serif text-2xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-gold-200 to-gold-400">L'Étoile Gourmet</h1>
+                    <p class="text-xs text-gold-300/80 tracking-widest uppercase">Alta Cocina a tu Domicilio</p>
+                </div>
+            </div>
+
+            <!-- Información Requerida: Teléfono, Cédula y Ubicación -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-6 text-xs text-gray-400">
+                <div class="flex items-center gap-2 bg-gourmet-900/50 p-2 rounded-lg border border-gold-900/20">
+                    <div class="text-gold-400 text-sm"><i class="fa-solid fa-phone"></i></div>
+                    <div>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Contacto Directo</p>
+                        <a href="tel:+593987654321" class="hover:text-gold-300 transition-colors font-semibold">+593 98 765 4321</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-gourmet-900/50 p-2 rounded-lg border border-gold-900/20">
+                    <div class="text-gold-400 text-sm"><i class="fa-solid fa-id-card"></i></div>
+                    <div>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">RUC / Cédula Fiscal</p>
+                        <p class="font-semibold text-gray-300">1792837465001</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-gourmet-900/50 p-2 rounded-lg border border-gold-900/20">
+                    <div class="text-gold-400 text-sm"><i class="fa-solid fa-location-dot"></i></div>
+                    <div>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase">Ubicación Central</p>
+                        <p class="font-semibold text-gray-300">Av. de los Granados N45 & París</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- CUERPO PRINCIPAL DE LA APLICACIÓN -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
+        
+        <!-- COLUMNA IZQUIERDA: MENÚ DE COMIDA GOURMET (INTERACTIVO) -->
+        <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+            <div class="bg-gourmet-800 p-5 rounded-2xl border border-gold-900/30 shadow-xl flex flex-col h-full max-h-[80vh] lg:max-h-none overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-gourmet-700 pb-4 mb-4">
+                    <h2 class="font-serif text-xl font-bold text-gold-300 flex items-center gap-2">
+                        <i class="fa-solid fa-utensils text-sm text-gold-500"></i> Notre Menú d'Or
+                    </h2>
+                    <span class="bg-gold-500/10 text-gold-400 text-xs px-2.5 py-1 rounded-full font-semibold border border-gold-500/20">Chef Signature</span>
+                </div>
+
+                <!-- Lista de Platos Gourmet -->
+                <div class="space-y-4" id="menu-items">
+                    <!-- Plato 1 -->
+                    <div class="group relative bg-gourmet-900 p-3 rounded-xl border border-gourmet-700 hover:border-gold-500/40 transition-all duration-300 flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-lg bg-gourmet-800 flex-shrink-0 flex items-center justify-center border border-gold-900/20 overflow-hidden">
+                            <!-- SVG representativo del filete -->
+                            <svg class="w-10 h-10 text-gold-500 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"/>
+                                <path d="M12 6c-2.5 0-4.5 2-4.5 4.5S9.5 15 12 15s4.5-2 4.5-4.5S14.5 6 12 6z"/>
+                                <path d="M12 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-serif text-sm font-bold text-white group-hover:text-gold-300 transition-colors">Filet Mignon au Poivre</h3>
+                            <p class="text-xs text-gray-400 line-clamp-2">Lomo fino bañado en reducción de pimienta negra de Madagascar, acompañado de puré rústico trufado.</p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-gold-400 font-bold text-sm">$32.50</span>
+                                <button onclick="agregarPlatoRapido('Filet Mignon au Poivre', 32.50)" class="bg-gold-600 hover:bg-gold-500 text-gourmet-900 text-[10px] font-bold px-2 py-1 rounded transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plato 2 -->
+                    <div class="group relative bg-gourmet-900 p-3 rounded-xl border border-gourmet-700 hover:border-gold-500/40 transition-all duration-300 flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-lg bg-gourmet-800 flex-shrink-0 flex items-center justify-center border border-gold-900/20 overflow-hidden">
+                            <svg class="w-10 h-10 text-gold-500 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-serif text-sm font-bold text-white group-hover:text-gold-300 transition-colors">Salmón Glaseado con Miso</h3>
+                            <p class="text-xs text-gray-400 line-clamp-2">Corte selecto de salmón rosado glaseado al horno, cama de espárragos tiernos y emulsión de jengibre.</p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-gold-400 font-bold text-sm">$28.90</span>
+                                <button onclick="agregarPlatoRapido('Salmón Glaseado con Miso', 28.90)" class="bg-gold-600 hover:bg-gold-500 text-gourmet-900 text-[10px] font-bold px-2 py-1 rounded transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plato 3 -->
+                    <div class="group relative bg-gourmet-900 p-3 rounded-xl border border-gourmet-700 hover:border-gold-500/40 transition-all duration-300 flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-lg bg-gourmet-800 flex-shrink-0 flex items-center justify-center border border-gold-900/20 overflow-hidden">
+                            <svg class="w-10 h-10 text-gold-500 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-serif text-sm font-bold text-white group-hover:text-gold-300 transition-colors">Risotto de Hongos Silvestres</h3>
+                            <p class="text-xs text-gray-400 line-clamp-2">Arroz Carnaroli cremoso con variedad de hongos porcini, shiitake y gírgolas, con lluvia de queso Grana Padano de 24 meses.</p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-gold-400 font-bold text-sm">$24.00</span>
+                                <button onclick="agregarPlatoRapido('Risotto de Hongos Silvestres', 24.00)" class="bg-gold-600 hover:bg-gold-500 text-gourmet-900 text-[10px] font-bold px-2 py-1 rounded transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plato 4 -->
+                    <div class="group relative bg-gourmet-900 p-3 rounded-xl border border-gourmet-700 hover:border-gold-500/40 transition-all duration-300 flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-lg bg-gourmet-800 flex-shrink-0 flex items-center justify-center border border-gold-900/20 overflow-hidden">
+                            <svg class="w-10 h-10 text-gold-500 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-serif text-sm font-bold text-white group-hover:text-gold-300 transition-colors">Trilogía de Trufas de Chocolate</h3>
+                            <p class="text-xs text-gray-400 line-clamp-2">Selección exquisita de trufas artesanales de chocolate belga de 70% cacao, con toques de naranja confitada y sal marina.</p>
+                            <div class="flex items-center justify-between mt-1">
+                                <span class="text-gold-400 font-bold text-sm">$12.50</span>
+                                <button onclick="agregarPlatoRapido('Trilogía de Trufas', 12.50)" class="bg-gold-600 hover:bg-gold-500 text-gourmet-900 text-[10px] font-bold px-2 py-1 rounded transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Resumen rápido del carrito en la sección del menú -->
+                <div class="mt-auto pt-4 border-t border-gourmet-700">
+                    <div class="bg-gourmet-900 p-3 rounded-xl border border-gold-900/10">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs text-gray-400">Platos agregados:</span>
+                            <span id="cart-count" class="bg-gold-500 text-gourmet-900 font-bold text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                        </div>
+                        <div id="cart-summary" class="text-xs text-gray-400 mb-3 max-h-20 overflow-y-auto space-y-1">
+                            <p class="italic text-gray-500">Ningún plato seleccionado todavía.</p>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-gourmet-800 font-bold">
+                            <span class="text-xs text-gold-300">Subtotal:</span>
+                            <span id="cart-total" class="text-gold-400">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA CENTRAL-DERECHA: EL CHATBOT INTERACTIVO -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col h-[70vh] lg:h-auto bg-gourmet-800 rounded-2xl border border-gold-900/30 shadow-2xl overflow-hidden">
+            
+            <!-- Cabecera del Chatbot -->
+            <div class="bg-gourmet-700/60 px-5 py-4 border-b border-gold-900/20 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-gourmet-900 rounded-full border border-gold-500/50 flex items-center justify-center">
+                            <i class="fa-solid fa-robot text-gold-400"></i>
+                        </div>
+                        <div class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-gourmet-800 rounded-full"></div>
+                    </div>
+                    <div>
+                        <p class="font-serif font-bold text-white text-sm">GourmetBot Gastronómico</p>
+                        <p class="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
+                            <span class="inline-block w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> En línea para atenderte
+                        </p>
+                    </div>
+                </div>
+                <!-- Botón para limpiar chat -->
+                <button onclick="reiniciarChat()" class="text-xs text-gray-400 hover:text-red-400 transition-colors flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-gourmet-900/50">
+                    <i class="fa-solid fa-rotate-right"></i> Reiniciar pedido
+                </button>
+            </div>
+
+            <!-- Contenedor del Historial del Chat -->
+            <div id="chat-box" class="chat-container flex-1 p-5 overflow-y-auto space-y-4 bg-gradient-to-b from-gourmet-800 via-gourmet-900/90 to-gourmet-900">
+                <!-- Los mensajes serán inyectados dinámicamente por JS -->
+            </div>
+
+            <!-- Área de Sugerencias Rápidas / Botones Contextuales -->
+            <div id="sugerencias-area" class="px-5 py-2.5 bg-gourmet-900/80 border-t border-gourmet-800 flex flex-wrap gap-2">
+                <!-- Botones contextuales dinámicos -->
+            </div>
+
+            <!-- Caja de Entrada de Texto -->
+            <div class="p-4 bg-gourmet-800 border-t border-gold-900/20 flex items-center gap-2">
+                <input type="text" id="user-input" placeholder="Escribe un mensaje aquí..." 
+                    class="flex-1 bg-gourmet-900 text-sm text-white placeholder-gray-500 rounded-xl px-4 py-3 border border-gourmet-600 focus:outline-none focus:border-gold-500 transition-colors shadow-inner"
+                    onkeypress="evaluarEnter(event)">
+                
+                <button onclick="enviarMensaje()" class="bg-gradient-to-r from-gold-600 to-gold-500 hover:from-gold-500 hover:to-gold-400 text-gourmet-900 font-bold px-5 py-3 rounded-xl transition-all duration-300 shadow-lg shadow-gold-500/10 flex items-center justify-center gap-1.5">
+                    <span>Enviar</span> <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gourmet-900 border-t border-gourmet-800 py-4 text-center text-xs text-gray-500">
+        <p>&copy; 2026 L'Étoile Gourmet S.A. Todos los derechos reservados.</p>
+        <p class="mt-1 text-[10px] text-gray-600">RUC: 1792837465001 | Autorización Sanitaria Nº 8234-A</p>
+    </footer>
+
+    <!-- NOTIFICACIÓN DE MENSAJES CUSTOMIZADA (Evita alerts) -->
+    <div id="toast-notificacion" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-gold-500 text-gourmet-900 px-4 py-3 rounded-xl shadow-2xl font-semibold flex items-center gap-2 text-sm">
+            <i class="fa-solid fa-bell text-gourmet-900"></i>
+            <span id="toast-text">Plato agregado con éxito</span>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT DEL CHATBOT Y CONTROL DE CARRITO -->
+    <script>
+        // Estado del Carrito
+        let carrito = [];
+        let total = 0;
+
+        // Estado del Flujo de Conversación del Bot
+        // 0 = Esperando Nombre
+        // 1 = Esperando Selección de Platos (ya habiendo saludado con el Nombre)
+        // 2 = Esperando Cédula
+        // 3 = Esperando Dirección de Entrega
+        // 4 = Confirmación Final / Generación de ticket
+        let pasoActual = 0; 
+
+        // Datos del Cliente Recolectados
+        let clienteNombre = "";
+        let clienteCedula = "";
+        let clienteDireccion = "";
+
+        // Inicialización al cargar la página
+        window.onload = function() {
+            mostrarMensajeBot("¡Hola! Te damos una cordial bienvenida a <strong>L'Étoile Gourmet</strong>. ✨<br>Soy tu mayordomo digital para realizar tu pedido gourmet el día de hoy.");
+            setTimeout(() => {
+                mostrarMensajeBot("Por favor, dime tu <strong>nombre completo</strong> para empezar a atenderte de manera personalizada.");
+                pasoActual = 0;
+                actualizarSugerencias();
+            }, 1000);
+        }
+
+        // Función para agregar platos rápido desde la lista izquierda
+        function agregarPlatoRapido(nombre, precio) {
+            // Agregar al carrito lógico
+            let itemExistente = carrito.find(p => p.nombre === nombre);
+            if (itemExistente) {
+                itemExistente.cantidad += 1;
+            } else {
+                carrito.push({ nombre: nombre, precio: precio, cantidad: 1 });
+            }
+            actualizarInterfazCarrito();
+            showToast(`¡Se agregó ${nombre} al pedido!`);
+
+            // Si el chatbot está en la fase de elegir menú, avisarle e invitar a continuar
+            if (pasoActual === 1) {
+                mostrarMensajeBot(`He anotado <strong>${nombre}</strong> ($${precio.toFixed(2)}) en tu lista de deseos. Puedes seguir agregando más platos o presionar el botón <strong>"Confirmar Pedido"</strong> para avanzar.`);
+                actualizarSugerencias();
+            }
+        }
+
+        // Actualiza el carrito visual en el panel izquierdo
+        function actualizarInterfazCarrito() {
+            const container = document.getElementById('cart-summary');
+            const countBadge = document.getElementById('cart-count');
+            const totalLabel = document.getElementById('cart-total');
+
+            if (carrito.length === 0) {
+                container.innerHTML = `<p class="italic text-gray-500">Ningún plato seleccionado todavía.</p>`;
+                countBadge.innerText = "0";
+                totalLabel.innerText = "$0.00";
+                total = 0;
+                return;
+            }
+
+            let html = "";
+            let totalAcumulado = 0;
+            let itemsCount = 0;
+
+            carrito.forEach((item, index) => {
+                const sub = item.precio * item.cantidad;
+                totalAcumulado += sub;
+                itemsCount += item.cantidad;
+                html += `
+                    <div class="flex justify-between items-center text-gray-300 py-1 border-b border-gourmet-800">
+                        <span>${item.cantidad}x ${item.nombre}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-gold-300 font-semibold">$${sub.toFixed(2)}</span>
+                            <button onclick="eliminarItem(${index})" class="text-red-400 hover:text-red-300 text-[10px]"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            countBadge.innerText = itemsCount;
+            total = totalAcumulado;
+            totalLabel.innerText = `$${total.toFixed(2)}`;
+        }
+
+        // Eliminar del carrito
+        function eliminarItem(index) {
+            const item = carrito[index];
+            if (item.cantidad > 1) {
+                item.cantidad -= 1;
+            } else {
+                carrito.splice(index, 1);
+            }
+            actualizarInterfazCarrito();
+            showToast("Plato removido de la orden");
+            if (pasoActual === 1) {
+                mostrarMensajeBot("He actualizado tu lista de deseos. Cuéntame si deseas agregar algo más.");
+                actualizarSugerencias();
+            }
+        }
+
+        // Mostrar Notificaciones (Toasts) amigables
+        function showToast(text) {
+            const toast = document.getElementById('toast-notificacion');
+            const toastText = document.getElementById('toast-text');
+            toastText.innerText = text;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2500);
+        }
+
+        // ENVIAR MENSAJE DESDE LA CAJA DE TEXTO
+        function enviarMensaje() {
+            const input = document.getElementById('user-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            // Renderizar mensaje del usuario en el chat
+            mostrarMensajeUsuario(msg);
+            input.value = "";
+
+            // Procesar con un pequeño retraso natural de escritura
+            setTimeout(() => {
+                procesarMensaje(msg);
+            }, 600);
+        }
+
+        function evaluarEnter(event) {
+            if (event.key === 'Enter') {
+                enviarMensaje();
+            }
+        }
+
+        // Renderizadores en pantalla
+        function mostrarMensajeUsuario(texto) {
+            const chatBox = document.getElementById('chat-box');
+            const bubble = document.createElement('div');
+            bubble.className = "flex justify-end items-end gap-2.5";
+            bubble.innerHTML = `
+                <div class="flex flex-col w-full max-w-[320px] leading-1.5 p-4 rounded-xl rounded-br-none bg-gold-600 text-gourmet-900 shadow-lg">
+                    <p class="text-xs font-bold text-gourmet-950/70">Tú</p>
+                    <p class="text-sm font-semibold">${texto}</p>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-gourmet-700 flex items-center justify-center border border-gold-900/30 text-white text-xs">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            `;
+            chatBox.appendChild(bubble);
+            scrollChatAlFinal();
+        }
+
+        function mostrarMensajeBot(texto) {
+            const chatBox = document.getElementById('chat-box');
+            const bubble = document.createElement('div');
+            bubble.className = "flex justify-start items-start gap-2.5 animate-fade-in";
+            bubble.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-gourmet-900 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xs flex-shrink-0">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="flex flex-col w-full max-w-[380px] leading-1.5 p-4 rounded-xl rounded-bl-none bg-gourmet-700 text-gray-200 border border-gold-900/10 shadow-lg">
+                    <p class="text-xs font-bold text-gold-400">L'Étoile Gourmet</p>
+                    <p class="text-sm mt-1 leading-relaxed">${texto}</p>
+                </div>
+            `;
+            chatBox.appendChild(bubble);
+            scrollChatAlFinal();
+        }
+
+        function scrollChatAlFinal() {
+            const chatBox = document.getElementById('chat-box');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // LOGICA DE PROCESAMIENTO DEL BOT (Máquina de estados conversacional)
+        function procesarMensaje(msg) {
+            const msgMinuscula = msg.toLowerCase();
+
+            switch(pasoActual) {
+                case 0: // Esperando el Nombre
+                    clienteNombre = msg;
+                    pasoActual = 1;
+                    mostrarMensajeBot(`Es un verdadero placer atenderle, Sr./Sra. <strong>${clienteNombre}</strong>. 🤵⚜️`);
+                    setTimeout(() => {
+                        mostrarMensajeBot("Por favor, seleccione sus platos en el menú interactivo de la izquierda haciendo clic en <strong>\"Agregar\"</strong> o escríbame cuál plato gourmet desea ordenar.");
+                        actualizarSugerencias();
+                    }, 800);
+                    break;
+
+                case 1: // Fase de Selección de Menú
+                    // El usuario puede escribir un plato o pulsar un botón
+                    if (msgMinuscula.includes("filet") || msgMinuscula.includes("mignon") || msgMinuscula.includes("carne")) {
+                        agregarPlatoRapido('Filet Mignon au Poivre', 32.50);
+                    } else if (msgMinuscula.includes("salmon") || msgMinuscula.includes("salmón") || msgMinuscula.includes("miso")) {
+                        agregarPlatoRapido('Salmón Glaseado con Miso', 28.90);
+                    } else if (msgMinuscula.includes("risotto") || msgMinuscula.includes("hongo") || msgMinuscula.includes("silvestre")) {
+                        agregarPlatoRapido('Risotto de Hongos Silvestres', 24.00);
+                    } else if (msgMinuscula.includes("trufa") || msgMinuscula.includes("chocolate") || msgMinuscula.includes("postre")) {
+                        agregarPlatoRapido('Trilogía de Trufas', 12.50);
+                    } else if (msgMinuscula.includes("confirmar") || msgMinuscula.includes("listo") || msgMinuscula.includes("siguiente") || msgMinuscula.includes("pagar")) {
+                        procederASolicitarCedula();
+                    } else {
+                        mostrarMensajeBot(`Disculpe, ${clienteNombre}. No entendí muy bien. Recuerde que puede agregar platos haciendo clic directamente en los botones <strong>"+ Agregar"</strong> del menú dorado de la izquierda o escribirme un plato.`);
+                    }
+                    break;
+
+                case 2: // Esperando Cédula
+                    // Validar vagamente que sea un formato de identificación
+                    if (msg.length >= 5) {
+                        clienteCedula = msg;
+                        pasoActual = 3;
+                        mostrarMensajeBot(`ID/Cédula registrada: <strong>${clienteCedula}</strong>. Esto se utilizará para generar su factura de servicio gourmet.`);
+                        setTimeout(() => {
+                            mostrarMensajeBot("Ahora, por favor provéame la <strong>Dirección de Entrega</strong> donde nuestro Maitre de entrega llevará su orden caliente.");
+                            actualizarSugerencias();
+                        }, 800);
+                    } else {
+                        mostrarMensajeBot("Por favor, ingrese un número de cédula o identificación fiscal válido para facturar su orden (mínimo 5 dígitos).");
+                    }
+                    break;
+
+                case 3: // Esperando Dirección de Entrega
+                    if (msg.length > 6) {
+                        clienteDireccion = msg;
+                        pasoActual = 4;
+                        mostrarMensajeBot(`Dirección guardada con éxito: <strong>"${clienteDireccion}"</strong>.`);
+                        setTimeout(() => {
+                            generarResumenFinal();
+                        }, 800);
+                    } else {
+                        mostrarMensajeBot("La dirección provista es demasiado corta. Por favor, proporcione referencias claras para garantizar que sus platos lleguen a la temperatura ideal.");
+                    }
+                    break;
+
+                case 4: // Pedido Terminado (Puede reiniciar o preguntar detalles)
+                    if (msgMinuscula.includes("nuevo") || msgMinuscula.includes("reiniciar") || msgMinuscula.includes("otro")) {
+                        reiniciarChat();
+                    } else {
+                        mostrarMensajeBot(`Estimado/a ${clienteNombre}, su pedido ya está siendo preparado por el Chef Ejecutivo de <strong>L'Étoile Gourmet</strong>. Si requiere cambios de última hora, contáctenos inmediatamente a nuestro teléfono principal <strong>+593 98 765 4321</strong>.`);
+                    }
+                    break;
+            }
+        }
+
+        // Ir a la fase de cobro / cédula
+        function procederASolicitarCedula() {
+            if (carrito.length === 0) {
+                mostrarMensajeBot("Su lista de pedidos está vacía. Por favor, agregue al menos un platillo gourmet para continuar.");
+                return;
+            }
+            pasoActual = 2;
+            mostrarMensajeBot(`Perfecto, confirmamos un total de <strong>$${total.toFixed(2)}</strong> para sus platillos exclusivos.`);
+            setTimeout(() => {
+                mostrarMensajeBot("Para emitir la facturación de su pedido, por favor escríbame su <strong>Número de Cédula de Identidad o RUC</strong>:");
+                actualizarSugerencias();
+            }, 800);
+        }
+
+        // Generar Ticket Gourmet Final
+        function generarResumenFinal() {
+            let platoListadoHTML = "";
+            carrito.forEach(p => {
+                platoListadoHTML += `• ${p.cantidad}x ${p.nombre} ($${(p.precio * p.cantidad).toFixed(2)})<br>`;
+            });
+
+            const ticketHTML = `
+                <div class="bg-gourmet-900 border border-gold-500/30 rounded-xl p-4 mt-2 space-y-2 text-xs">
+                    <p class="text-center text-gold-300 font-serif font-bold text-sm tracking-widest uppercase">✨ TICKET DE SERVICIO GOURMET ✨</p>
+                    <p class="text-center text-[10px] text-gray-500">L'Étoile Gourmet S.A. | RUC: 1792837465001</p>
+                    <div class="border-t border-dashed border-gold-900/50 my-2"></div>
+                    <p><strong>Cliente:</strong> ${clienteNombre}</p>
+                    <p><strong>Identificación:</strong> ${clienteCedula}</p>
+                    <p><strong>Ubicación de entrega:</strong> ${clienteDireccion}</p>
+                    <div class="border-t border-dashed border-gold-900/50 my-2"></div>
+                    <p class="text-gold-300 font-semibold">DETALLE DEL PEDIDO:</p>
+                    <p class="leading-relaxed">${platoListadoHTML}</p>
+                    <div class="border-t border-dashed border-gold-900/50 my-2"></div>
+                    <div class="flex justify-between font-bold text-sm text-gold-400">
+                        <span>TOTAL A PAGAR:</span>
+                        <span>$${total.toFixed(2)}</span>
+                    </div>
+                    <p class="text-[9px] text-gray-400 text-center italic mt-2">Su pedido ha sido enviado a cocina. El repartidor se comunicará al llegar.</p>
+                </div>
+            `;
+
+            mostrarMensajeBot("<strong>¡Pedido procesado con éxito!</strong> 🥳🍴<br>Aquí tiene el resumen de su orden exclusiva:");
+            setTimeout(() => {
+                mostrarMensajeBot(ticketHTML);
+                mostrarMensajeBot(`Para cualquier consulta adicional de inmediato, puede contactarnos llamando al <a href="tel:+593987654321" class="text-gold-300 underline font-bold">+593 98 765 4321</a> o visitarnos en nuestra sede física ubicada en la <strong>Av. de los Granados N45 & París</strong>.`);
+                actualizarSugerencias();
+            }, 1000);
+        }
+
+        // Reinicia la simulación del chatbot
+        function reiniciarChat() {
+            carrito = [];
+            total = 0;
+            pasoActual = 0;
+            clienteNombre = "";
+            clienteCedula = "";
+            clienteDireccion = "";
+            
+            actualizarInterfazCarrito();
+            
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML = "";
+            
+            mostrarMensajeBot("Sistema reiniciado. ✨ Por favor, ingrese de nuevo su <strong>nombre completo</strong> para iniciar una nueva atención gourmet.");
+            actualizarSugerencias();
+        }
+
+        // CONTROL DE BOTONES DE SUGERENCIAS RÁPIDAS (Interactividad ágil)
+        function actualizarSugerencias() {
+            const sugArea = document.getElementById('sugerencias-area');
+            sugArea.innerHTML = ""; // Limpiar anteriores
+
+            let sugerencias = [];
+
+            if (pasoActual === 0) {
+                sugerencias = ["Juan Pérez", "María Alejandra Ortiz", "Invitado Especial"];
+            } else if (pasoActual === 1) {
+                if (carrito.length > 0) {
+                    sugerencias = ["🛎️ Confirmar mi Pedido", "Ver Filet Mignon", "Ver Risotto", "Vaciar pedido"];
+                } else {
+                    sugerencias = ["Ver Filet Mignon", "Ver Risotto de Hongos", "Ver Postre"];
+                }
+            } else if (pasoActual === 2) {
+                sugerencias = ["1723456789", "1792837465001 (RUC)", "Consumidor Final"];
+            } else if (pasoActual === 3) {
+                sugerencias = ["Entregar en mi oficina (Av. Amazonas)", "Entregar en mi Casa (Cumbayá)"];
+            } else if (pasoActual === 4) {
+                sugerencias = ["🔄 Iniciar nueva orden", "Consultar Horario de Atención"];
+            }
+
+            sugerencias.forEach(sug => {
+                const btn = document.createElement('button');
+                btn.className = "text-xs bg-gourmet-700/80 hover:bg-gold-600 hover:text-gourmet-950 text-gold-300 px-3 py-1.5 rounded-full border border-gold-900/30 transition-all font-medium";
+                btn.onclick = () => {
+                    // Acciones especiales de los botones de sugerencia
+                    if (sug === "🛎️ Confirmar mi Pedido") {
+                        mostrarMensajeUsuario("Listo, confirmar mi pedido.");
+                        setTimeout(() => procederASolicitarCedula(), 200);
+                    } else if (sug === "Vaciar pedido") {
+                        carrito = [];
+                        actualizarInterfazCarrito();
+                        mostrarMensajeBot("He vaciado tu canasta. Elige los platos que más te apetezcan.");
+                        actualizarSugerencias();
+                    } else if (sug === "🔄 Iniciar nueva orden") {
+                        reiniciarChat();
+                    } else if (sug === "Consultar Horario de Atención") {
+                        mostrarMensajeUsuario("¿Cuál es el horario de atención?");
+                        setTimeout(() => {
+                            mostrarMensajeBot("Atendemos de Lunes a Sábados de <strong>12:00 PM a 11:00 PM</strong> y Domingos de <strong>12:00 PM a 5:00 PM</strong>. ¡Siempre listos para servirte!");
+                        }, 500);
+                    } else {
+                        // Enviar sugerencia como texto normal
+                        document.getElementById('user-input').value = sug;
+                        enviarMensaje();
+                    }
+                };
+                btn.innerText = sug;
+                sugArea.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>
